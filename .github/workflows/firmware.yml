@@ -1,0 +1,61 @@
+name: Firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Same ESP-IDF commit as esp-sdr: the receiver depends on undocumented hardware behaviour.
+  IDF_REF: 25fe69f946311abdaf9ad56591f25fedbc20ac98
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cc -Wall -Wextra -Werror -Imain/dsp tests/test_spectrum.c main/dsp/spectrum.c -lm -o test_spectrum
+          ./test_spectrum
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: esp32s3, board: t-display-s3 }
+          - { target: esp32, board: cyd-28 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: espressif/esp-idf
+          ref: ${{ env.IDF_REF }}
+          path: .esp-idf
+          submodules: recursive
+      - uses: actions/cache@v4
+        with:
+          path: ~/.espressif
+          key: idf-${{ runner.os }}-${{ env.IDF_REF }}-${{ matrix.target }}
+      - run: .esp-idf/install.sh ${{ matrix.target }}
+      - name: Build
+        shell: bash
+        run: |
+          source .esp-idf/export.sh
+          idf.py -B build -DIDF_TARGET=${{ matrix.target }} build
+          idf.py -B build size
+          mkdir firmware
+          cd build
+          python -m esptool --chip ${{ matrix.target }} merge-bin \
+            -o ../firmware/esp-sdr-tuner-${{ matrix.board }}.bin @flash_args
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp-sdr-tuner-${{ matrix.board }}
+          path: firmware/
+          if-no-files-found: error

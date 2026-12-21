@@ -1,0 +1,6 @@
+# CYD 2.8" (ESP32-2432S028R): 4 MB flash, no PSRAM, USB through a UART bridge.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+# The capture memory takes 64 KiB, so keep Wi-Fi code out of IRAM.
+# CONFIG_ESP_WIFI_IRAM_OPT is not set
+# CONFIG_ESP_WIFI_RX_IRAM_OPT is not set
+# CONFIG_ESP_PHY_IRAM_OPT is not set
