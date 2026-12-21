@@ -1,0 +1,47 @@
+/* ESP-SDR-Tuner — generated from tokens.json */
+@font-face{font-family:"Saira Wide";src:url("fonts/SairaWide.woff2") format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Saira";src:url("fonts/Saira.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --yellow:#FFD000;
+  --on-yellow:#101B33;
+  --needle:#D4200F;
+  --needle-on-yellow:#C71C0C;
+  --ground:#EDF0F2;
+  --surface:#FFFFFF;
+  --sunken:#E3E8EC;
+  --ink:#101B33;
+  --muted:#475368;
+  --line:#B7C0CB;
+  --edge:#66738A;
+  --link:#0A3FC4;
+  --focus:#0A3FC4;
+  --fall-0:#000000;
+  --fall-1:#0000A0;
+  --fall-2:#00C8DC;
+  --fall-3:#FFE600;
+  --fall-4:#E61400;
+  --space-1:8px;
+  --space-2:16px;
+  --space-3:24px;
+  --space-4:32px;
+  --space-5:56px;
+  --space-6:88px;
+  --radius-sm:6px;
+  --radius-tile:12px;
+  --radius-pill:9999px;
+  --font-wide:"Saira Wide", "Arial Black", sans-serif;
+  --font-text:Saira, "Segoe UI", system-ui, sans-serif;
+  color-scheme:light dark;
+}
+@media(prefers-color-scheme:dark){:root{
+  --needle:#FF6A55;
+  --ground:#0D1730;
+  --surface:#15213F;
+  --sunken:#0A1126;
+  --ink:#EEF2F7;
+  --muted:#AAB6CD;
+  --line:#33436B;
+  --edge:#8493B3;
+  --link:#8FB0FF;
+  --focus:#FFD000;
+}}
