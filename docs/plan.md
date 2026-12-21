@@ -1,28 +1,28 @@
 # Plan
 
-## Entschieden (21.12.2026)
+## Decided (21 December 2026)
 
-- Empfangen wird mit dem eingebauten Funkteil. SI4732 und Si5351 entfallen, damit auch UKW, Kurzwelle und Flugfunk.
-- Die Bedienung per Handy über das WLAN des Boards ist Pflicht.
-- Gebaut wird mit ESP-IDF statt PlatformIO, auf demselben Commit wie esp-sdr.
-- Das Projekt steht unter GPLv3, damit Empfangscode aus esp-sdr übernommen werden kann.
+- Reception uses the built-in radio. The SI4732 and Si5351 are dropped, and with them FM, shortwave and airband.
+- Control by phone over the board's Wi-Fi is a must.
+- The project is built with ESP-IDF instead of PlatformIO, on the same commit as esp-sdr.
+- The project is licensed under GPLv3 so that receiver code from esp-sdr can be reused.
 
-## Schritte
+## Steps
 
-1. **WLAN-Test:** Bleibt das Handy verbunden, während das Board aufnimmt?
-2. **Empfang auf dem Display:** Spektrum und Wasserfall auf beiden Boards, Tasten und Touch, Demo-Signal.
-3. **Bedienung im Browser:** Wasserfall und Steuerung über WLAN, Captive Portal.
-4. **Ausbau:** gespeicherte Einstellungen, Presets, Farbpaletten.
+1. **Wi-Fi test:** Does the phone stay connected while the board is capturing?
+2. **Reception on the display:** Spectrum and waterfall on both boards, buttons and touch, demo signal.
+3. **Control in the browser:** Waterfall and controls over Wi-Fi, captive portal.
+4. **Extras:** Saved settings, presets, colour palettes.
 
-## Der WLAN-Test
+## The Wi-Fi test
 
-esp-sdr schaltet zum Empfang den Sender ab und stimmt das Funkteil selbst ab. Mit einem Access Point geht das nicht. Der Test probiert deshalb zwei schonendere Wege:
+To receive, esp-sdr switches off the transmitter and tunes the radio itself. That does not work with an access point. The test therefore tries two gentler methods:
 
-| Weg | Was passiert | Sichtbar |
+| Method | What happens | Visible |
 | --- | --- | --- |
-| Eigener Kanal | Aufnahme von etwa 51 µs auf dem Kanal des Access Points, ohne umzustimmen | 80 MHz um Kanal 6 |
-| Kanalwechsel | Der WLAN-Treiber besucht für 20 ms Kanal 1 oder 13 und kehrt zurück | das ganze 2,4-GHz-Band |
+| Own channel | Capture of about 51 µs on the access point's channel, without retuning | 80 MHz around channel 6 |
+| Channel hopping | The Wi-Fi driver visits channel 1 or 13 for 20 ms and returns | the whole 2.4 GHz band |
 
-Der analoge Filter dämpft die Ränder des 80-MHz-Ausschnitts.
+The analogue filter attenuates the edges of the 80 MHz window.
 
-**Noch nicht enthalten** ist der Empfang außerhalb des WLAN-Bands (etwa 1,85 bis 2,75 GHz). Dafür muss das Funkteil direkt umgestimmt werden, während der Access Point läuft. Dabei darf das Board auf keinen Fall auf der fremden Frequenz senden, denn dort liegen unter anderem Mobilfunkbänder. Das wird erst nach diesem Test und mit eigener Absicherung angegangen.
+**Not included yet** is reception outside the Wi-Fi band (about 1.85 to 2.75 GHz). For that, the radio has to be retuned directly while the access point is running. The board must never transmit on the foreign frequency, because mobile phone bands, among others, are located there. This will only be tackled after this test, with safeguards of its own.

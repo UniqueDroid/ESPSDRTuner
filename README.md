@@ -1,29 +1,29 @@
-<a href="https://uniquedroid.github.io/ESPSDRTuner/"><img alt="ESP-SDR-Tuner: Das Funkgerät steckt schon im ESP32." src="branding/readme-banner.svg" width="100%"></a>
+<a href="https://uniquedroid.github.io/ESPSDRTuner/"><img alt="ESP-SDR-Tuner: The radio is already in your ESP32." src="branding/readme-banner.svg" width="100%"></a>
 
 # ESP-SDR-Tuner
 
-Ein eigenständiger SDR-Empfänger für das LilyGO T-Display S3 und das CYD 2.8". Er nutzt das Funkteil, das im ESP32 schon steckt, und braucht keine Zusatzhardware. Bedient wird er am Display und per Handy über das eigene WLAN des Boards.
+A standalone SDR receiver for the LilyGO T-Display S3 and the CYD 2.8". It uses the radio already built into the ESP32 and needs no extra hardware. You control it on the display or from your phone, over the board's own Wi-Fi.
 
-**Webseite:** [uniquedroid.github.io/ESPSDRTuner](https://uniquedroid.github.io/ESPSDRTuner/)
+**Website:** [uniquedroid.github.io/ESPSDRTuner](https://uniquedroid.github.io/ESPSDRTuner/)
 
-**Stand:** Schritt 1, der WLAN-Test. Die Firmware prüft, ob das Board Funksignale aufnehmen kann, während ein Handy über den Access Point verbunden bleibt. Das Display bleibt dabei noch dunkel. Der Plan steht in [docs/plan.md](docs/plan.md).
+**Status:** Step 1, the Wi-Fi test. The firmware checks whether the board can capture radio signals while a phone stays connected to its access point. The display stays dark for now. The plan is in [docs/plan.md](docs/plan.md).
 
-## WLAN-Test ausführen
+## Run the Wi-Fi test
 
-1. Lade unter „Actions“ beim neuesten Lauf von „Firmware“ die Datei für dein Board herunter und entpacke sie: `t-display-s3` oder `cyd-28`.
-2. Flashe die `.bin` an Adresse `0x0`, zum Beispiel mit `esptool write-flash 0x0 <Datei>.bin`. Das überschreibt die bisherige Firmware samt gespeicherter Einstellungen.
-3. Verbinde das Handy mit dem WLAN `ESP-SDR-Tuner`, Passwort `espsdr2026`. Bleib verbunden, auch wenn das Handy „kein Internet“ meldet.
-4. Öffne `http://192.168.4.1` und tippe auf „Test starten“.
+1. Under "Actions", open the latest "Firmware" run, download the file for your board and unzip it: `t-display-s3` or `cyd-28`. This requires a GitHub login.
+2. Flash the `.bin` to address `0x0`, for example with `esptool write-flash 0x0 <file>.bin`. This overwrites the previous firmware and its saved settings.
+3. Connect your phone to the Wi-Fi network `ESP-SDR-Tuner`, password `espsdr2026`. Stay connected even if the phone reports "no internet".
+4. Open `http://192.168.4.1` and tap "Test starten" (start test). The page on the board is in German for now.
 
-## Selbst bauen
+## Build it yourself
 
-Nötig ist genau der ESP-IDF-Commit aus [.github/workflows/firmware.yml](.github/workflows/firmware.yml).
+You need the exact ESP-IDF commit from [.github/workflows/firmware.yml](.github/workflows/firmware.yml).
 
 ```sh
 idf.py -B build-s3 -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-s3/sdkconfig build
 idf.py -B build-cyd -DIDF_TARGET=esp32 -DSDKCONFIG=build-cyd/sdkconfig build
 ```
 
-## Lizenz
+## License
 
-GPL-3.0-or-later, siehe [LICENSE](LICENSE). Der Empfangscode beruht auf [ESP-SDR](https://github.com/ESPARGOS/esp-sdr).
+GPL-3.0-or-later, see [LICENSE](LICENSE). The receiver code is based on [ESP-SDR](https://github.com/ESPARGOS/esp-sdr).

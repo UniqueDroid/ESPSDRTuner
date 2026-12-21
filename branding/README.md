@@ -1,63 +1,63 @@
-ESP-SDR-Tuner macht das Funkteil im ESP32 sichtbar. Die Marke zeigt genau das: Die gefaltete Leiterbahn der Platinenantenne wird zum Spektrum, und eine Tunernadel steht im stärksten Signal.
+# ESP-SDR-Tuner brand book
+
+ESP-SDR-Tuner makes the radio inside the ESP32 visible. The brand shows exactly that: the folded trace of the board antenna becomes a spectrum, and a tuning needle stands in the strongest signal.
 
 ## Logo
 
-- Nimm `logo.svg` auf hellem und `logo-dark.svg` auf dunklem Grund. Auf `yellow` steht das Zeichen ohne Kachel, wie im Kopf der Webseite.
-- Nimm `icon.svg` als App-Symbol und Profilbild. Unter 32 px gilt `favicon.svg`, eine vereinfachte Fassung mit nur einem Ausschlag.
-- Die einfarbigen Fassungen sind für Gravur, Stempel, Platinenaufdruck und einfarbige Displays.
-- Halte rundum mindestens eine Nadelbreite mal vier frei. Das entspricht etwa einem Viertel der Zeichenhöhe.
-- Schreib den Namen immer „ESP-SDR-Tuner“, mit beiden Bindestrichen. Verzerre das Zeichen nicht, färbe die Bahn nicht um und lass die Nadel im höchsten Ausschlag stehen.
+- Use `logo.svg` on light and `logo-dark.svg` on dark backgrounds. On `yellow` the mark stands without its tile, as in the website header.
+- Use `icon.svg` as app icon and profile picture. Below 32 px use `favicon.svg`, a simplified version with a single peak.
+- The single-colour versions are for engraving, stamps, board silkscreen and monochrome displays.
+- Keep clear space of about a quarter of the mark's height on all sides.
+- Always write the name "ESP-SDR-Tuner", with both hyphens. Don't distort the mark, don't recolour the trace, and leave the needle in the highest peak.
 
-## Farbe
+## Colour
 
-- `yellow` ist die Markenfläche und kommt groß: ein ganzer Abschnitt, eine Kachel, der aktuelle Schritt. Es ist das Gelb der CYD-Platine. Darauf stehen nur `on-yellow` und `needle-on-yellow`.
-- `needle` gehört allein der Tunernadel. Setz das Rot nicht für Fehler, Knöpfe oder Betonung ein.
-- `ground` und `surface` wechseln sich zwischen Abschnitten ab. Text steht in `ink`, Erklärtext in `muted`.
-- `fall-0` bis `fall-4` sind die Farbskala des Wasserfalls, exakt wie in der Firmware. Nutze sie nur für Messdaten, nie als Dekoration.
+- `yellow` is the brand surface and is used large: a whole section, a tile, the current step. It is the yellow of the CYD board. Only `on-yellow` and `needle-on-yellow` go on top of it.
+- `needle` belongs to the tuning needle alone. Don't use the red for errors, buttons or emphasis.
+- `ground` and `surface` alternate between sections. Text is set in `ink`, explanatory text in `muted`.
+- `fall-0` to `fall-4` are the waterfall's colour scale, exactly as in the firmware. Use them for measurement data, not as decoration.
 
-## Schrift
+## Type
 
-- Saira Wide (`wide`) trägt Überschriften und Messwerte, Saira (`text`) alles andere. Beide sind freie Schriften unter der SIL Open Font License.
-- Zahlen an der Frequenzskala und bei Messwerten laufen mit Tabellenziffern, damit nichts springt.
-- Schreib Überschriften in normaler Groß- und Kleinschreibung. Heb keine einzelnen Wörter farbig hervor.
+- Saira Wide (`wide`) carries headings and readings, Saira (`text`) everything else. Both are free fonts under the SIL Open Font License.
+- Numbers on the frequency scale and in readings use tabular figures so that nothing jumps.
+- Write headings in sentence case. Don't highlight single words in colour.
 
-## Form und Aufbau
+## Form and layout
 
-- Das wichtigste Element ist der Tuner: Spektrum als Linie auf Gelb, darunter Skala und Wasserfall, durchzogen von der Nadel. Er läuft über die volle Breite und kommt pro Seite einmal vor.
-- Alles andere bleibt ruhig: linksbündig, ohne Schatten und ohne Verläufe. Listen trennt eine 2 px starke Linie in `line`.
-- Knöpfe und Code haben `radius-sm`. Knöpfe sind mindestens 44 px hoch.
-- Der Fokusring ist 3 px stark, in `focus` und mit 3 px Abstand. Auf Gelb nimmt er `on-yellow`.
-- Nur der Wasserfall bewegt sich von selbst. Bei „Bewegung reduzieren“ steht er still, die Nadel lässt sich weiter ziehen.
+- The most important element is the tuner: a spectrum line on yellow with the scale and waterfall below it, crossed by the needle. It spans the full width and appears once per page.
+- Everything else stays quiet: left-aligned, no shadows, no gradients. Lists are separated by a 2 px line in `line`.
+- Buttons and code use `radius-sm`. Buttons are at least 44 px high.
+- The focus ring is 3 px wide, in `focus`, with a 3 px gap. On yellow it uses `on-yellow`.
+- Only the waterfall moves on its own. With "reduce motion" it stands still, and the needle can still be dragged.
 
-## Sprache
+## Voice
 
-- Sprich die Leute mit „du“ an und sag, was sie sehen oder tun: „Zieh die Nadel“, „Datei herunterladen“.
-- Sag offen, was nicht geht. „Tuner“ klingt nach Radio, deshalb steht auf der Seite, dass UKW, Kurzwelle und Flugfunk nicht empfangen werden.
-- Kennzeichne simulierte Wasserfälle immer als Simulation.
-- Ein Knopf behält überall denselben Namen: „Firmware holen“.
+- Speak to people directly and say what they see or do: "Drag the needle", "Download the file".
+- Be open about what doesn't work. "Tuner" sounds like a radio, so the page says that FM, shortwave and airband are not received.
+- Always label simulated waterfalls as a simulation.
+- A button keeps the same name everywhere: "Get the firmware".
+- Everything on GitHub is in English. The website offers English and German.
 
-## Symbole
+## Icons
 
-Es gibt kein Symbolset. Boards werden als einfache Umrisse in echten Farben gezeichnet, mit dunklem Display, solange die Firmware es nicht nutzt.
+There is no icon set. Boards are drawn as simple outlines in their real colours, with a dark display as long as the firmware doesn't use it.
 
-## Dateien in diesem Ordner
+## Files in this folder
 
-| Pfad | Inhalt |
+| Path | Contents |
 | --- | --- |
-| `logo/` | Logo, Zeichen, App-Symbol und Favicon als SVG, dazu PNGs in `logo/png/` |
-| `website/` | Webseite, Deutsch und Englisch, ohne Build-Schritt und ohne fremde Server. `index.html` direkt öffnen. |
-| `tokens.json` | Farben, Schriftgrößen und Abstände als Daten. `website/tokens.css` enthält Farben, Abstände, Radien und Schriften daraus. |
-| `strategie.md` | Für wen die Seite ist und was sie leisten soll |
-| `readme-banner.svg` | Kopfbild für das README auf GitHub |
-| `website/social-preview.png` | Vorschaubild für GitHub und Messenger, 1280 × 640 |
+| `logo/` | Logo, mark, app icon and favicon as SVG, with PNGs in `logo/png/` |
+| `website/` | Website in English and German, no build step and no third-party servers. Open `index.html` directly. |
+| `tokens.json` | Colours, type sizes and spacing as data. `website/tokens.css` holds the colours, spacing, radii and fonts from it. |
+| `strategy.md` | Who the site is for and what it should achieve |
+| `readme-banner.svg` | Header image for the README on GitHub |
+| `website/social-preview.png` | Preview image for GitHub and messengers, 1280 × 640 |
 
-## Webseite
+## Website
 
-Adresse: [uniquedroid.github.io/ESPSDRTuner](https://uniquedroid.github.io/ESPSDRTuner/). Der Workflow `.github/workflows/pages.yml` veröffentlicht `branding/website/` bei jeder Änderung auf `main`.
+Address: [uniquedroid.github.io/ESPSDRTuner](https://uniquedroid.github.io/ESPSDRTuner/). The workflow `.github/workflows/pages.yml` publishes `branding/website/` on every change on `main`.
 
-Einmalig in GitHub nötig:
+English is the default text in `index.html`. The German text is in `page.js`. Visitors choose with the EN / DE switch, and `?lang=de` or `?lang=en` links straight to a language.
 
-1. **Settings → Pages → Source: „GitHub Actions“** wählen.
-2. Unter **Actions** den Workflow „Website (GitHub Pages)“ mit **Run workflow** starten.
-
-Zieht die Seite um, ändern sich `canonical`, `og:url` und `og:image` in `website/index.html`. Unter einer Open-Domains-Adresse gehört deren Hinweis in die letzte Footer-Zeile.
+If the site moves, update `canonical`, `og:url` and `og:image` in `website/index.html`. Under an Open Domains address, their credit goes into the last footer line.

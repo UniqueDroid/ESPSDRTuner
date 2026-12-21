@@ -1,4 +1,4 @@
-/* Simulierter Wasserfall: gleiche Farbskala und Kanalformel wie die Firmware (main/web/index.html) */
+/* Simulated waterfall with the same colour scale and channel formula as the firmware (main/web/index.html) */
 (() => {
 const LO = 2390, HI = 2490, N = 400;
 const STOPS = [[0,0,0],[0,0,160],[0,200,220],[255,230,0],[230,20,0]];

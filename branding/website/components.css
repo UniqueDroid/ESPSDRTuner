@@ -1,4 +1,4 @@
-/* ESP-SDR-Tuner: Bausteine. Werte kommen aus tokens.css */
+/* ESP-SDR-Tuner: components. Values come from tokens.css */
 .wide{font-family:var(--font-wide);font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--space-3);border:2px solid var(--ink);border-radius:var(--radius-sm);background:transparent;color:var(--ink);font:600 17px/1.2 var(--font-text);text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--ink);color:var(--ground)}
