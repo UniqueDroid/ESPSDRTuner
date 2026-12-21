@@ -1,6 +1,10 @@
+<a href="https://uniquedroid.github.io/esp-sdr-tuner/"><img alt="ESP-SDR-Tuner: Das Funkgerät steckt schon im ESP32." src="branding/readme-banner.png" width="100%"></a>
+
 # ESP-SDR-Tuner
 
 Ein eigenständiger SDR-Empfänger für das LilyGO T-Display S3 und das CYD 2.8". Er nutzt das Funkteil, das im ESP32 schon steckt, und braucht keine Zusatzhardware. Bedient wird er am Display und per Handy über das eigene WLAN des Boards.
+
+**Webseite:** [uniquedroid.github.io/esp-sdr-tuner](https://uniquedroid.github.io/esp-sdr-tuner/)
 
 **Stand:** Schritt 1, der WLAN-Test. Die Firmware prüft, ob das Board Funksignale aufnehmen kann, während ein Handy über den Access Point verbunden bleibt. Das Display bleibt dabei noch dunkel. Der Plan steht in [docs/plan.md](docs/plan.md).
 
