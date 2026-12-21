@@ -1,0 +1,31 @@
+/* ESP-SDR-Tuner: Bausteine. Werte kommen aus tokens.css */
+.wide{font-family:var(--font-wide);font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--space-3);border:2px solid var(--ink);border-radius:var(--radius-sm);background:transparent;color:var(--ink);font:600 17px/1.2 var(--font-text);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--ground)}
+.btn-main{background:var(--ink);color:var(--ground)}
+.btn-main:hover{background:transparent;color:var(--ink)}
+.on-yellow{--ink:var(--on-yellow);--ground:var(--yellow);--muted:var(--on-yellow);--needle:var(--needle-on-yellow);--focus:var(--on-yellow);--edge:var(--on-yellow);background:var(--yellow);color:var(--on-yellow)}
+.btn:focus-visible,.switch button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.switch{display:inline-flex;border:2px solid var(--ink);border-radius:var(--radius-sm)}
+.switch button{min-height:44px;padding:0 var(--space-2);border:0;background:transparent;color:var(--ink);font:600 16px/1.2 var(--font-text);cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+.tuner{position:relative;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.tuner:focus{outline:none}
+.tuner canvas{display:block;width:100%}
+.tuner .trace{height:112px}
+.tuner .fall{height:200px;background:var(--fall-0)}
+.dial{display:block;width:100%;height:46px;overflow:visible}
+.dial line{stroke:var(--ink);stroke-width:2}
+.dial text{fill:var(--ink);font:600 15px var(--font-text);font-variant-numeric:tabular-nums;text-anchor:middle}
+.needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--needle);box-shadow:0 0 0 1.5px var(--ground);pointer-events:none}
+.needle::after{content:"";position:absolute;left:-7px;bottom:-9px;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--needle)}
+.tuner:focus-visible .needle::after{outline:3px solid var(--focus);outline-offset:3px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);padding:var(--space-3) 0;border-top:2px solid var(--line)}
+.steps li::before{content:counter(s);font:700 28px/1.1 var(--font-wide);color:var(--ink)}
+.steps strong{display:block;font-size:19px;line-height:1.35}
+.steps p{margin:4px 0 0;color:var(--muted)}
+.steps .now{border-top-color:var(--ink)}
+.steps .now::before{color:var(--on-yellow);background:var(--yellow);width:40px;height:40px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:22px}
+code{font:500 .95em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cmd{display:block;margin:10px 0 0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--sunken);color:var(--ink);overflow-x:auto;white-space:pre}
