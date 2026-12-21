@@ -1,4 +1,4 @@
-<a href="https://uniquedroid.github.io/esp-sdr-tuner/"><img alt="ESP-SDR-Tuner: Das Funkgerät steckt schon im ESP32." src="branding/readme-banner.png" width="100%"></a>
+<a href="https://uniquedroid.github.io/esp-sdr-tuner/"><img alt="ESP-SDR-Tuner: Das Funkgerät steckt schon im ESP32." src="branding/readme-banner.svg" width="100%"></a>
 
 # ESP-SDR-Tuner
 

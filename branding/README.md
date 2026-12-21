@@ -48,7 +48,7 @@ Es gibt kein Symbolset. Boards werden als einfache Umrisse in echten Farben geze
 | `website/` | Webseite, Deutsch und Englisch, ohne Build-Schritt und ohne fremde Server. `index.html` direkt öffnen. |
 | `tokens.json` | Farben, Schriftgrößen und Abstände als Daten. `website/tokens.css` enthält Farben, Abstände, Radien und Schriften daraus. |
 | `strategie.md` | Für wen die Seite ist und was sie leisten soll |
-| `readme-banner.png` | Kopfbild für das README auf GitHub |
+| `readme-banner.svg` | Kopfbild für das README auf GitHub |
 | `website/social-preview.png` | Vorschaubild für GitHub und Messenger, 1280 × 640 |
 
 ## Webseite
