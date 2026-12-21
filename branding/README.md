@@ -48,6 +48,17 @@ Es gibt kein Symbolset. Boards werden als einfache Umrisse in echten Farben geze
 | `website/` | Webseite, Deutsch und Englisch, ohne Build-Schritt und ohne fremde Server. `index.html` direkt öffnen. |
 | `tokens.json` | Farben, Schriftgrößen und Abstände als Daten. `website/tokens.css` enthält Farben, Abstände, Radien und Schriften daraus. |
 | `strategie.md` | Für wen die Seite ist und was sie leisten soll |
+| `readme-banner.png` | Kopfbild für das README auf GitHub |
 | `website/social-preview.png` | Vorschaubild für GitHub und Messenger, 1280 × 640 |
 
-Vor dem Veröffentlichen fehlt in `website/index.html` noch `og:image` mit der endgültigen Adresse. Läuft die Seite unter einer Open-Domains-Adresse, gehört deren Hinweis in die letzte Footer-Zeile.
+## Webseite
+
+Adresse: [uniquedroid.github.io/esp-sdr-tuner](https://uniquedroid.github.io/esp-sdr-tuner/). Der Workflow `.github/workflows/pages.yml` veröffentlicht `branding/website/` bei jeder Änderung auf `main`.
+
+Einmalig in GitHub nötig:
+
+1. Repo in `esp-sdr-tuner` umbenennen, denn der Repo-Name bestimmt die Adresse.
+2. **Settings → Pages → Source: „GitHub Actions“** wählen.
+3. Unter **Actions** den Workflow „Website (GitHub Pages)“ mit **Run workflow** starten.
+
+Zieht die Seite um, ändern sich `canonical`, `og:url` und `og:image` in `website/index.html`. Unter einer Open-Domains-Adresse gehört deren Hinweis in die letzte Footer-Zeile.
