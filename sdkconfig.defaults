@@ -1,0 +1,10 @@
+# Shared by both boards. Chip-specific settings: sdkconfig.defaults.<target>.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_HTTPD_WS_SUPPORT=y
+# Same single-core setup as the esp-sdr firmware this receive path comes from.
+CONFIG_FREERTOS_UNICORE=y
