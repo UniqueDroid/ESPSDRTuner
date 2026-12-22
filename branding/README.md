@@ -56,10 +56,10 @@ There is no icon set. Boards are drawn as simple outlines in their real colours,
 
 ## Website
 
-Address: [uniquedroid.github.io/ESPSDRTuner](https://uniquedroid.github.io/ESPSDRTuner/). The workflow `.github/workflows/pages.yml` publishes `branding/website/` on every change on `main`.
+Address: [espsdrtuner.is-cool.dev](https://espsdrtuner.is-cool.dev/). The workflow `.github/workflows/pages.yml` publishes `branding/website/` on every change on `main`.
 
 The section "Receiving in four steps" flashes boards from the browser with [ESP Web Tools](https://github.com/esphome/esp-web-tools) 10.5.2 (Apache-2.0). Its files are an unchanged copy of `dist/web` in `website/esp-web-tools/`. Each firmware has a `manifest.json` in `website/firmware/`. The `.bin` files are not in the repo: the workflow builds them from the commits named in it. To offer another state, change the commit there and the date in the manifest.
 
 English is the default text in `index.html`. The German text is in `page.js`. Visitors choose with the EN / DE switch, and `?lang=de` or `?lang=en` links straight to a language.
 
-If the site moves, update `canonical`, `og:url` and `og:image` in `website/index.html`. Under an Open Domains address, their credit goes into the last footer line.
+If the site moves, update `canonical`, `og:url` and `og:image` in `website/index.html`. The last footer line credits Open Domains for the free address. Remove that part if the site leaves their domain.

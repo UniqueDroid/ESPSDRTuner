@@ -42,6 +42,7 @@ section{padding:var(--space-6) 0}
 .limits li{padding:12px 0;border-top:2px solid var(--on-yellow)}
 .limits b{font-weight:700}
 footer{padding:var(--space-5) 0;font-size:16px;color:var(--muted)}
+footer a{color:inherit}
 footer p{margin:0 0 8px;max-width:75ch}
 .pick{margin:12px 0 4px}
 #flasher{display:block;margin:var(--space-2) 0}
