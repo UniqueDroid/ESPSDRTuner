@@ -25,6 +25,9 @@ jobs:
           ./test_signals
           cc -Wall -Wextra -Werror -Imain/dsp -Imain/rec tests/test_recorder.c main/rec/recorder.c -o test_recorder
           ./test_recorder
+          cc -Wall -Wextra -Werror -Imain/ui -Imain/dsp -Imain/rf tests/test_ui.c main/ui/*.c main/dsp/*.c main/rf/demo.c -lm -o test_ui
+          mkdir views
+          ./test_ui views
 
   build:
     runs-on: ubuntu-24.04

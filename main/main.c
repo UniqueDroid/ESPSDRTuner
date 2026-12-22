@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Records radio samples while the board's own access point keeps a phone
  * connected. Serves one page with the live spectrum, the list of signals, the
- * waterfall recorder and the Wi-Fi test that measures both at once. */
+ * waterfall recorder and the Wi-Fi test that measures both at once. The board's
+ * own display shows the same (see display.h). */
 #include <inttypes.h>
 #include <stdatomic.h>
 #include <stddef.h>
@@ -25,6 +26,7 @@
 #include "nvs_flash.h"
 
 #include "demo.h"
+#include "display.h"
 #include "recorder.h"
 #include "signals.h"
 #include "snapshot.h"
@@ -43,9 +45,9 @@
 
 static const char *TAG = "tuner";
 
-/* Chosen by the page. HOP leaves the access point's channel for a moment. */
+/* Chosen by the page or on the display. HOP leaves the access point's channel for a moment. */
 typedef enum { MODE_OFF, MODE_HOME, MODE_HOP, MODE_DEMO, MODE_COUNT } capture_mode_t;
-static atomic_int capture_mode = MODE_OFF;
+static atomic_int capture_mode = MODE_HOME;
 
 static httpd_handle_t server;
 static EventGroupHandle_t events;
@@ -112,9 +114,14 @@ static void capture_and_queue(uint8_t channel, int mode) {
     if (mode == MODE_DEMO) {
         demo_fill(snapshot_buffer(), SAMPLES);
         words = snapshot_buffer();
-    } else if (!snapshot_capture(SAMPLES, &words, &elapsed_us)) {
-        capture_errors++;
-        return;
+    } else {
+        display_hold();
+        const bool ok = snapshot_capture(SAMPLES, &words, &elapsed_us);
+        display_release();
+        if (!ok) {
+            capture_errors++;
+            return;
+        }
     }
     captures++;
     last_capture_us = elapsed_us;
@@ -125,6 +132,7 @@ static void capture_and_queue(uint8_t channel, int mode) {
     signals_add(bins, centre_mhz, now_ms);
     recorder_add(centre_mhz, mode == MODE_DEMO, now_ms, bins);
     xSemaphoreGive(data_lock);
+    display_spectrum(bins, centre_mhz, mode);
     if (atomic_load(&frame_busy)) {
         skipped++;
         return;
@@ -417,6 +425,30 @@ static void start_recorder(void) {
     if (!recorder_init(&flash)) ESP_LOGE(TAG, "recordings are unreadable");
 }
 
+static void set_mode(int mode) {
+    atomic_store(&capture_mode, mode);
+}
+static bool record(bool start) {
+    bool ok = true;
+    xSemaphoreTake(data_lock, portMAX_DELAY);
+    if (start) ok = recorder_start(0); /* the board does not know the time of day */
+    else recorder_stop();
+    xSemaphoreGive(data_lock);
+    return ok;
+}
+static unsigned read_state(ui_status_t *status, signal_t list[SIGNALS_MAX]) {
+    recording_t running = {0};
+    uint32_t room;
+    status->mode = atomic_load(&capture_mode);
+    status->stations = atomic_load(&stations);
+    xSemaphoreTake(data_lock, portMAX_DELAY);
+    const unsigned count = signals_list(list);
+    status->recording = recorder_running(&running, &room);
+    xSemaphoreGive(data_lock);
+    status->recorded_ms = running.ms;
+    return count;
+}
+
 void app_main(void) {
     esp_err_t error = nvs_flash_init();
     if (error == ESP_ERR_NVS_NO_FREE_PAGES || error == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -431,6 +463,10 @@ void app_main(void) {
     start_recorder();
     start_wifi();
     start_server();
+    display_start(&(display_config_t){
+        .ssid = AP_SSID, .password = AP_PASSWORD, .address = "192.168.4.1",
+        .set_mode = set_mode, .record = record, .read = read_state,
+    });
     /* Below the server (5) and Wi-Fi, so that the spectrum never delays them. */
     if (xTaskCreate(capture_task, "capture", 4096, NULL, 3, NULL) != pdPASS) abort();
     ESP_LOGI(TAG, "Wi-Fi \"%s\", page at http://192.168.4.1", AP_SSID);
