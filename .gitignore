@@ -3,3 +3,6 @@ sdkconfig
 sdkconfig.old
 managed_components/
 __pycache__/
+
+# Built by .github/workflows/pages.yml
+branding/website/firmware/**/*.bin

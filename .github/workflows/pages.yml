@@ -3,31 +3,70 @@ name: Website (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - "branding/website/**"
       - ".github/workflows/pages.yml"
+  # Builds everything without publishing it.
+  pull_request:
+    paths: *paths
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # The firmware in the flasher. The dates in branding/website/firmware/*/manifest.json belong to these commits.
+  wifi-test:
+    uses: ./.github/workflows/firmware.yml
+    with:
+      name: wifi-test
+      ref: ad2d0ab4bc46241cf1dda251d7b7d4f864d91450 # pull request 1
+  preview:
+    uses: ./.github/workflows/firmware.yml
+    with:
+      name: preview
+      ref: 5c5f8fdd6f696e3d68dd2cb77c8da67d2e6c0a0a # pull request 4
+
+  site:
+    needs: [wifi-test, preview]
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wifi-test-*
+          path: branding/website/firmware/wifi-test
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preview-*
+          path: branding/website/firmware/preview
+          merge-multiple: true
+      - name: Check that every file in the manifests exists
+        working-directory: branding/website/firmware
+        run: |
+          for m in */manifest.json; do
+            for f in $(jq -r '.builds[].parts[].path' "$m"); do ls -l "$(dirname "$m")/$f"; done
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: branding/website
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: branding/website
       - id: deployment
         uses: actions/deploy-pages@v4

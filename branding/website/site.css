@@ -43,6 +43,15 @@ section{padding:var(--space-6) 0}
 .limits b{font-weight:700}
 footer{padding:var(--space-5) 0;font-size:16px;color:var(--muted)}
 footer p{margin:0 0 8px;max-width:75ch}
+.pick{margin:12px 0 4px}
+#flasher{display:block;margin:var(--space-2) 0}
+.steps .note{margin:0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--sunken);color:var(--ink)}
+details{border-top:2px solid var(--line)}
+summary{padding:10px 0;font-weight:600;cursor:pointer}
+summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+details>:last-child{margin-bottom:var(--space-2)}
+/* Dialogs of ESP Web Tools */
+ewt-install-dialog,ewt-no-port-picked-dialog{--roboto-font:var(--font-text);--text-color:var(--ink);--danger-color:var(--ink);--md-sys-color-primary:var(--ink);--md-sys-color-on-primary:var(--ground);--md-sys-color-on-surface:var(--ink);--md-sys-color-on-surface-variant:var(--muted);--md-sys-color-surface:var(--surface);--md-sys-color-surface-container:var(--surface);--md-sys-color-surface-container-high:var(--surface);--md-sys-color-surface-container-highest:var(--sunken);--md-sys-color-secondary-container:var(--sunken)}
 @media(max-width:820px){
  .top nav{gap:var(--space-2)}
  section{padding:var(--space-5) 0}

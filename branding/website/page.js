@@ -21,7 +21,7 @@ const DE = {
  ovenH:'Mikrowelle',
  ovenP:'Ein breites, wanderndes Band um 2450&nbsp;MHz. Es erscheint nur, solange der Ofen läuft.',
  boardH:'Zwei Boards, eine Firmware',
- boardP:'Beide haben Display und WLAN an Bord. In Schritt 1 bleibt das Display noch dunkel, du siehst alles auf dem Handy.',
+ boardP:'Beide haben Display und WLAN an Bord. Im WLAN-Test bleibt das Display noch dunkel, du siehst alles auf dem Handy.',
  chip:'Chip',
  disp:'Display',
  file:'Datei',
@@ -29,15 +29,26 @@ const DE = {
  d2:'2,8 Zoll, 240 × 320, Touch',
  flashH:'In vier Schritten empfangen',
  flashP:'Das Flashen überschreibt die bisherige Firmware samt gespeicherter Einstellungen.',
- f1:'Datei herunterladen',
- f1p:'Öffne auf GitHub den neuesten Lauf von „Firmware“, lade die Datei für dein Board und entpacke sie. Dafür musst du bei GitHub angemeldet sein.',
- f2:'An Adresse 0x0 flashen',
- f2p:'Zum Beispiel mit esptool:',
+ f1:'Firmware wählen',
+ fws:'Firmware',
+ fwTest:'WLAN-Test',
+ fwNew:'Vorschau',
+ fwTestP:'Fang hiermit an. Er prüft, ob dein Handy verbunden bleibt, während das Board empfängt. Das Display bleibt dunkel.',
+ fwNewP:'Die neue Oberfläche im Browser und auf dem Display, mit Rekorder und Signalliste. Auf echten Boards ist sie noch nicht ausprobiert.',
+ f2:'Board flashen',
+ f2p:'Schließ das Board mit einem USB-Datenkabel an und beende andere Programme, die darauf zugreifen. Wähl dann im Browserfenster den Anschluss. Klick im englischen Dialog auf „Install“. Die Seite erkennt, welches der beiden Boards es ist.',
+ flashB:'Board flashen',
+ noSerial:'Dieser Browser kann keine Boards flashen. Öffne die Seite in Chrome oder Edge am Computer oder nimm die Dateien unten.',
+ noHttps:'Flashen geht nur, wenn die Seite über HTTPS geöffnet ist.',
+ helpH:'Das Board wird nicht gefunden',
+ helpP:'Halte die BOOT-Taste gedrückt, während du das USB-Kabel einsteckst, und versuch es noch einmal. Beim T-Display S3 ist das die Taste an GPIO&nbsp;0. Für das CYD braucht dein Computer eventuell den CH340-Treiber.',
+ fileH:'Lieber mit esptool flashen',
+ fileP:'Lade die Datei für dein Board:',
  file2:'&lt;Datei&gt;',
  f3:'Mit dem WLAN des Boards verbinden',
  f3p:'Netz <code>ESP-SDR-Tuner</code>, Passwort <code>espsdr2026</code>. Bleib verbunden, auch wenn das Handy „kein Internet“ meldet.',
  f4:'Seite öffnen',
- f4p:'Ruf im Browser <code>http://192.168.4.1</code> auf und tippe auf „Test starten“.',
+ f4p:'Ruf im Browser <code>http://192.168.4.1</code> auf. Im WLAN-Test tippst du auf „Test starten“. In der Vorschau beginnt der Empfang von selbst.',
  planH:'So weit ist das Projekt',
  planP:'Zuerst kommt der WLAN-Test. Er zeigt, ob dein Handy verbunden bleibt, während das Board empfängt.',
  p1:'WLAN-Test',
@@ -64,8 +75,17 @@ let words = EN;
 const freq = document.getElementById('freq'), chan = document.getElementById('chan');
 const tuner = EspSdrTuner.tuner(document.getElementById('tuner'), (mhz, ch) => { freq.textContent = mhz + ' MHz'; chan.textContent = words.ch + ' ' + ch; });
 document.querySelectorAll('[data-signal]').forEach(EspSdrTuner.still);
-const modes = [...document.querySelectorAll('.switch button')];
+const modes = [...document.querySelectorAll('.under .switch button')];
 modes.forEach((b, i) => b.onclick = () => { modes.forEach(o => o.setAttribute('aria-pressed', o === b)); tuner.mode(i === 1); });
+/* Flasher: the chosen firmware decides the manifest, the description and the download links */
+const picks = [...document.querySelectorAll('[data-fw]')];
+picks.forEach(b => b.onclick = () => {
+  const dir = 'firmware/' + b.dataset.fw + '/';
+  picks.forEach(o => o.setAttribute('aria-pressed', o === b));
+  document.querySelectorAll('[data-about]').forEach(p => p.hidden = p.dataset.about !== b.dataset.fw);
+  document.getElementById('flasher').setAttribute('manifest', dir + 'manifest.json');
+  document.querySelectorAll('[data-file]').forEach(a => a.href = dir + 'esp-sdr-tuner-' + a.dataset.file + '.bin');
+});
 const langs = [...document.querySelectorAll('[data-lang]')];
 function setLang(lang) {
   words = lang === 'de' ? DE : EN;

@@ -58,7 +58,7 @@
 </div></section>
 <section class="bandx"><div class="wrap">
 <h2 class="wide" data-t="boardH">Two boards, one firmware</h2>
-<p class="intro" data-t="boardP">Both have a display and Wi-Fi built in. In step 1 the display stays dark and you see everything on your phone.</p>
+<p class="intro" data-t="boardP">Both have a display and Wi-Fi built in. In the Wi-Fi test the display stays dark and you see everything on your phone.</p>
 <div class="pair">
 <div class="board"><svg viewBox="0 0 420 220" aria-hidden="true"><rect x="50" y="52" width="320" height="124" rx="8" fill="#1B1F27"/><rect x="50.8" y="52.8" width="318.4" height="122.4" rx="7.2" fill="none" stroke="#6B788C" stroke-width="1.6"/><rect x="92" y="64" width="222" height="100" rx="4" fill="#05070C"/><path d="M62 72h16v10h-12v10h12v10h-12v10h12v10h-12v10h12v10h-16" fill="none" stroke="#C9A24A" stroke-width="3"/><rect x="354" y="96" width="24" height="36" rx="4" fill="#AEB8C4"/><circle cx="336" cy="74" r="7" fill="#AEB8C4"/><circle cx="336" cy="154" r="7" fill="#AEB8C4"/><g fill="#C9A24A"><circle cx="100" cy="58" r="2.4"/><circle cx="118" cy="58" r="2.4"/><circle cx="136" cy="58" r="2.4"/><circle cx="154" cy="58" r="2.4"/><circle cx="172" cy="58" r="2.4"/><circle cx="190" cy="58" r="2.4"/><circle cx="208" cy="58" r="2.4"/><circle cx="226" cy="58" r="2.4"/><circle cx="100" cy="170" r="2.4"/><circle cx="118" cy="170" r="2.4"/><circle cx="136" cy="170" r="2.4"/><circle cx="154" cy="170" r="2.4"/><circle cx="172" cy="170" r="2.4"/><circle cx="190" cy="170" r="2.4"/><circle cx="208" cy="170" r="2.4"/><circle cx="226" cy="170" r="2.4"/></g></svg>
 <h3 class="wide">LilyGO T-Display S3</h3><dl><dt data-t="chip">Chip</dt><dd>ESP32-S3</dd><dt data-t="disp">Display</dt><dd data-t="d1">1.9 inch, 170 × 320</dd><dt data-t="file">File</dt><dd><code>t-display-s3</code></dd></dl></div>
@@ -68,12 +68,19 @@
 </div></section>
 <section id="flash"><div class="wrap split">
 <div><h2 class="wide" data-t="flashH">Receiving in four steps</h2><p class="intro" data-t="flashP">Flashing overwrites the previous firmware and its saved settings.</p>
-<p><a class="btn btn-main" href="https://github.com/UniqueDroid/ESPSDRTuner/actions/workflows/firmware.yml" data-t="get">Get the firmware</a></p></div>
+</div>
 <ol class="steps">
-<li><div><strong data-t="f1">Download the file</strong><p data-t="f1p">Open the latest “Firmware” run on GitHub, then download and unzip the file for your board. This requires a GitHub login.</p></div></li>
-<li><div><strong data-t="f2">Flash it to address 0x0</strong><p data-t="f2p">For example with esptool:</p><code class="cmd">esptool write-flash 0x0 <span data-t="file2">&lt;file&gt;</span>.bin</code></div></li>
+<li><div><strong data-t="f1">Choose the firmware</strong>
+<div class="switch pick" role="group" aria-label="Firmware" data-label="fws"><button aria-pressed="true" data-fw="wifi-test" data-t="fwTest">Wi-Fi test</button><button aria-pressed="false" data-fw="preview" data-t="fwNew">Preview</button></div>
+<p data-about="wifi-test" data-t="fwTestP">Start with this one. It checks whether your phone stays connected while the board is receiving. The display stays dark.</p>
+<p data-about="preview" data-t="fwNewP" hidden>The new interface in the browser and on the display, with a recorder and a list of signals. It has not been tried on real boards yet.</p></div></li>
+<li><div><strong data-t="f2">Flash the board</strong>
+<p data-t="f2p">Connect the board with a USB data cable and close other programs that use it. Then choose its port in the browser window. In the dialog, click “Install”. The page detects which of the two boards it is.</p>
+<esp-web-install-button id="flasher" manifest="firmware/wifi-test/manifest.json"><button class="btn btn-main" slot="activate" data-t="flashB">Flash the board</button><p class="note" slot="unsupported" data-t="noSerial">This browser can’t flash boards. Open this page in Chrome or Edge on a computer, or use the files below.</p><p class="note" slot="not-allowed" data-t="noHttps">Flashing only works when this page is opened over HTTPS.</p></esp-web-install-button>
+<details><summary data-t="helpH">The board isn’t found</summary><p data-t="helpP">Hold the BOOT button while you plug in the USB cable, then try again. On the T-Display S3 this is the button on GPIO&nbsp;0. The CYD may need the CH340 driver on your computer.</p></details>
+<details><summary data-t="fileH">Flash with esptool instead</summary><p><span data-t="fileP">Download the file for your board:</span> <a data-file="t-display-s3" href="firmware/wifi-test/esp-sdr-tuner-t-display-s3.bin" download>T-Display S3</a>, <a data-file="cyd-28" href="firmware/wifi-test/esp-sdr-tuner-cyd-28.bin" download>CYD 2.8″</a></p><code class="cmd">esptool write-flash 0x0 <span data-t="file2">&lt;file&gt;</span>.bin</code></details></div></li>
 <li><div><strong data-t="f3">Join the board’s Wi-Fi</strong><p data-t="f3p">Network <code>ESP-SDR-Tuner</code>, password <code>espsdr2026</code>. Stay connected even if your phone reports “no internet”.</p></div></li>
-<li><div><strong data-t="f4">Open the page</strong><p data-t="f4p">Go to <code>http://192.168.4.1</code> in your browser and tap “Test starten” (start test).</p></div></li>
+<li><div><strong data-t="f4">Open the page</strong><p data-t="f4p">Go to <code>http://192.168.4.1</code> in your browser. In the Wi-Fi test, tap “Test starten” (start test). In the preview, reception starts by itself.</p></div></li>
 </ol>
 </div></section>
 <section class="bandx"><div class="wrap split">
@@ -100,5 +107,6 @@
 </div></footer>
 <script src="app.js"></script>
 <script src="page.js"></script>
+<script type="module" src="esp-web-tools/install-button.js"></script>
 </body>
 </html>
