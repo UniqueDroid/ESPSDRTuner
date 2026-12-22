@@ -10,3 +10,6 @@
  * right now. Unlike esp-sdr this neither retunes nor disables the transmitter,
  * so Wi-Fi stays usable. On success *words stays valid until the next call. */
 bool snapshot_capture(unsigned n, const uint32_t **words, uint32_t *elapsed_us);
+
+/* The capture memory itself, SNAPSHOT_MAX_SAMPLES words, for simulated samples. */
+uint32_t *snapshot_buffer(void);

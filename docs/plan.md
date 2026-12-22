@@ -12,7 +12,8 @@
 1. **Wi-Fi test:** Does the phone stay connected while the board is capturing?
 2. **Reception on the display:** Spectrum and waterfall on both boards, buttons and touch, demo signal.
 3. **Control in the browser:** Waterfall and controls over Wi-Fi, captive portal.
-4. **Extras:** Saved settings, presets, colour palettes.
+4. **Signals:** Waterfall recorder and list of signals (chosen first on 22 December 2026, built for the 2.4 GHz band). Later: signal types, trigger, raw I/Q snapshots.
+5. **Extras:** Saved settings, presets, colour palettes.
 
 ## The Wi-Fi test
 
