@@ -109,7 +109,7 @@ static void test_display(bool touch) {
     signals_clear();
     const ui_config_t config = {
         .width = width, .height = 320, .touch = touch, .set_mode = set_mode, .record = record,
-        .ssid = "ESP-SDR-Tuner", .password = "espsdr2026", .address = "192.168.4.1",
+        .ssid = "ESPsdrTuner", .password = "espsdr2026", .address = "192.168.4.1",
     };
     assert(ui_init(&config));
     status(0);

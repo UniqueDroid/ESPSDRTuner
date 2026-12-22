@@ -26,7 +26,7 @@ SIZES = [
     ("font_big", "SairaWide.woff2", 700, 46, DIGITS),
     ("font_huge", "SairaWide.woff2", 700, 62, DIGITS),
 ]
-WIFI = "WIFI:T:WPA;S:ESP-SDR-Tuner;P:espsdr2026;;"
+WIFI = "WIFI:T:WPA;S:ESPsdrTuner;P:espsdr2026;;"
 
 
 def rows(values, fmt, per_line):

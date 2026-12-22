@@ -32,7 +32,7 @@
 #include "snapshot.h"
 #include "spectrum.h"
 
-#define AP_SSID         "ESP-SDR-Tuner"
+#define AP_SSID         "ESPsdrTuner"
 #define AP_PASSWORD     "espsdr2026"
 #define AP_CHANNEL      6
 #define AP_MAX_CLIENTS  4
