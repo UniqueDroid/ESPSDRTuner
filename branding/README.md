@@ -48,7 +48,7 @@ There is no icon set. Boards are drawn as simple outlines in their real colours,
 | Path | Contents |
 | --- | --- |
 | `logo/` | Logo, mark, app icon and favicon as SVG, with PNGs in `logo/png/` |
-| `website/` | Website in English and German, no build step and no third-party servers. Open `index.html` directly. |
+| `website/` | Website in English and German, no build step and no third-party servers. Open `index.html` directly; only the flasher needs a web server. |
 | `tokens.json` | Colours, type sizes and spacing as data. `website/tokens.css` holds the colours, spacing, radii and fonts from it. |
 | `strategy.md` | Who the site is for and what it should achieve |
 | `readme-banner.svg` | Header image for the README on GitHub |
@@ -57,6 +57,8 @@ There is no icon set. Boards are drawn as simple outlines in their real colours,
 ## Website
 
 Address: [uniquedroid.github.io/ESPSDRTuner](https://uniquedroid.github.io/ESPSDRTuner/). The workflow `.github/workflows/pages.yml` publishes `branding/website/` on every change on `main`.
+
+The section "Receiving in four steps" flashes boards from the browser with [ESP Web Tools](https://github.com/esphome/esp-web-tools) 10.5.2 (Apache-2.0). Its files are an unchanged copy of `dist/web` in `website/esp-web-tools/`. Each firmware has a `manifest.json` in `website/firmware/`. The `.bin` files are not in the repo: the workflow builds them from the commits named in it. To offer another state, change the commit there and the date in the manifest.
 
 English is the default text in `index.html`. The German text is in `page.js`. Visitors choose with the EN / DE switch, and `?lang=de` or `?lang=en` links straight to a language.
 

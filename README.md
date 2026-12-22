@@ -10,10 +10,10 @@ A standalone SDR receiver for the LilyGO T-Display S3 and the CYD 2.8". It uses 
 
 ## Run the Wi-Fi test
 
-1. Under "Actions", open the latest "Firmware" run, download the file for your board and unzip it: `t-display-s3` or `cyd-28`. This requires a GitHub login.
-2. Flash the `.bin` to address `0x0`, for example with `esptool write-flash 0x0 <file>.bin`. This overwrites the previous firmware and its saved settings.
+1. Open the [flasher on the website](https://uniquedroid.github.io/ESPSDRTuner/#flash) in Chrome or Edge on a computer and choose "Wi-Fi test".
+2. Connect the board over USB and click "Flash the board". This overwrites the previous firmware and its saved settings. The same section has the files for flashing with esptool.
 3. Connect your phone to the Wi-Fi network `ESP-SDR-Tuner`, password `espsdr2026`. Stay connected even if the phone reports "no internet".
-4. Open `http://192.168.4.1`, go to "Board" and tap "Test starten" (start test). The page on the board is in German for now.
+4. Open `http://192.168.4.1` and tap "Test starten" (start test). In the preview firmware, the button is under "Board". The page on the board is in German for now.
 
 ## Watch and record
 
