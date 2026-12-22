@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP-SDR-Tuner: Rekorder und Signalliste</title>
+<style>
+/* Colours, radii and spacing from branding/tokens.json */
+:root{color-scheme:light dark;--yellow:#FFD000;--on-yellow:#101B33;--ground:#EDF0F2;--surface:#FFFFFF;--ink:#101B33;--muted:#475368;--line:#B7C0CB;--link:#0A3FC4;--focus:#0A3FC4}
+@media(prefers-color-scheme:dark){:root{--ground:#0D1730;--surface:#15213F;--ink:#EEF2F7;--muted:#AAB6CD;--line:#33436B;--link:#8FB0FF;--focus:#FFD000}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 Saira,"Segoe UI",system-ui,sans-serif}
+main,header{max-width:820px;margin:0 auto;padding:16px}
+h1,h2{font-family:"Saira Wide","Arial Black",sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:22px}
+h2{font-size:20px;margin-top:32px}
+p{margin:8px 0;color:var(--muted)}
+a{color:var(--link)}
+.tuner{background:var(--yellow);color:var(--on-yellow)}
+.tuner>div{max-width:820px;margin:0 auto;padding:16px 16px 0}
+canvas{display:block;width:100%}
+#spectrum{height:120px}
+#scale{display:flex;justify-content:space-between;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:4px 0}
+#fall{height:220px;background:#000;image-rendering:pixelated}
+#state{font-weight:600;min-height:26px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,select{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:inherit;font-family:inherit;font-size:16px;font-weight:600;line-height:1.2}
+button.main,button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px 8px 0;border-bottom:2px solid var(--line);text-align:right}
+th{font-size:15px;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+summary{padding:12px 0;cursor:pointer;font-weight:600}
+#recordings{list-style:none;margin:0;padding:0}
+#recordings li{padding:12px 0;border-bottom:2px solid var(--line)}
+#recordings .row{margin:8px 0 0}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+#message{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Rekorder und Signalliste</h1><p id="link">Verbinde …</p></header>
+<div class="tuner"><div>
+<div id="state"></div>
+<canvas id="spectrum"></canvas>
+<div id="scale"><span>2400</span><span>2420</span><span>2440</span><span>2460</span><span>2480 MHz</span></div>
+</div></div>
+<canvas id="fall" height="220" aria-label="Wasserfall, neueste Zeile oben"></canvas>
+<main>
+<section id="player" hidden>
+<h2 id="title"></h2>
+<input type="range" id="position" min="0" value="0" aria-label="Stelle in der Aufnahme">
+<div class="row">
+<button class="main" id="play">Abspielen</button>
+<select id="speed" aria-label="Tempo"><option value="1">1-fach</option><option value="4">4-fach</option><option value="16">16-fach</option></select>
+<button id="image">Als Bild speichern</button>
+<button id="table">Als Tabelle speichern</button>
+<button id="close">Zurück zum Live-Bild</button>
+</div>
+</section>
+<div id="live">
+<div class="row" role="group" aria-label="Empfang">
+<button data-mode="0">Aus</button>
+<button data-mode="1">Eigener Kanal</button>
+<button data-mode="2">Ganzes Band</button>
+<button data-mode="3">Demo-Signal</button>
+</div>
+<div class="row"><button class="main" id="record">Mitzeichnen</button></div>
+<p id="room"></p>
+</div>
+<p id="message" role="status"></p>
+<h2>Signale</h2>
+<p id="hint">Noch keine Signale. Wähle oben einen Empfang.</p>
+<table id="often" hidden><thead><tr><th>MHz</th><th>Breite</th><th>Stärke</th><th>Belegt</th><th>Zuletzt</th></tr></thead><tbody></tbody></table>
+<details id="more" hidden><summary></summary><table><thead><tr><th>MHz</th><th>Breite</th><th>Stärke</th><th>Belegt</th><th>Zuletzt</th></tr></thead><tbody></tbody></table></details>
+<div class="row"><button id="clear">Liste leeren</button><button id="export">Liste speichern</button></div>
+<p>Breite: in MHz. Stärke: dB über dem Rauschen. Belegt: Anteil der Schnappschüsse, in denen das Signal zu sehen war. Kurze und seltene Signale kann das Board verpassen.</p>
+<h2>Aufnahmen</h2>
+<ul id="recordings"></ul>
+<p id="none">Noch keine Aufnahmen.</p>
+<p><a href="/">Zum WLAN-Test</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- Data: formats of the board (signals.h, recorder.h) ---------- */
+const BINS = 256, REACH = 102, FRAME_BYTES = 264, STEP_MHZ = 80 / BINS;
+
+function parseLive(bytes) { return { centre: 2407 + 5 * bytes[1], demo: bytes[2] === 3, bins: bytes.subarray(4) }; }
+function parseSignals(buffer) {
+  const v = new DataView(buffer), now = v.getUint32(4, true), list = [];
+  for (let k = 0, at = 8; k < v.getUint8(1); k++, at += 28) {
+    const u = n => v.getUint32(at + 4 * n, true);
+    list.push({ mhz: u(0) / 1000, width: u(1) / 1000, firstAgo: now - u(2), ago: now - u(3), hits: u(4), share: u(4) / u(5),
+      level: v.getUint8(at + 24) / 2, peak: v.getUint8(at + 25) / 2 });
+  }
+  return list;
+}
+function parseRecording(buffer) {
+  const v = new DataView(buffer), frames = [];
+  for (let at = 0; at + FRAME_BYTES <= buffer.byteLength; at += FRAME_BYTES) {
+    const c = v.getUint16(at + 2, true);
+    frames.push({ centre: c & 0x7fff, demo: c >= 0x8000, ms: v.getUint32(at + 4, true), bins: new Uint8Array(buffer, at + 8, BINS) });
+  }
+  return frames;
+}
+async function call(path, method = 'GET') {
+  const r = await fetch(path, { method, cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status);
+  return r;
+}
+
+/* ---------- Drawing: every spectrum lands on one fixed scale ---------- */
+const LOW = 2400, COLUMNS = Math.round(80 / STEP_MHZ); /* 2400 to 2480 MHz */
+const fallCanvas = $('fall'), fall = fallCanvas.getContext('2d'), spectrumCanvas = $('spectrum'), spectrum = spectrumCanvas.getContext('2d');
+fallCanvas.width = COLUMNS;
+const ROWS = fallCanvas.height;
+const PALETTE = Array.from({ length: 256 }, (_, v) => {
+  const stops = [[0, 0, 0], [0, 0, 160], [0, 200, 220], [255, 230, 0], [230, 20, 0]];
+  const x = Math.min(3.999, v / 64), k = x | 0, f = x - k;
+  return stops[k].map((c, j) => c + (stops[k + 1][j] - c) * f);
+});
+function noise(bins) {
+  return Uint8Array.from(bins.subarray(BINS / 2 - REACH, BINS / 2 + REACH + 1)).sort()[61];
+}
+/* Level 0 to 255 per column, 0 where the spectrum has nothing to say. */
+function place(frame, levels) {
+  const low = noise(frame.bins), first = Math.round((frame.centre - 40 - LOW) / STEP_MHZ);
+  for (let k = BINS / 2 - REACH; k <= BINS / 2 + REACH; k++) {
+    const column = first + k;
+    if (column >= 0 && column < COLUMNS) levels[column] = Math.max(1, Math.min(255, (frame.bins[k] - low + 10) * 2.3));
+  }
+  return levels;
+}
+function paintRow(target, levels, y) {
+  const image = target.createImageData(COLUMNS, 1);
+  levels.forEach((v, k) => image.data.set([...PALETTE[v | 0], 255], k * 4));
+  target.putImageData(image, 0, y);
+}
+function drawSpectrum(levels) {
+  const ratio = devicePixelRatio || 1, w = spectrumCanvas.clientWidth, h = spectrumCanvas.clientHeight;
+  if (spectrumCanvas.width !== Math.round(w * ratio)) { spectrumCanvas.width = Math.round(w * ratio); spectrumCanvas.height = Math.round(h * ratio); }
+  spectrum.setTransform(ratio, 0, 0, ratio, 0, 0);
+  spectrum.clearRect(0, 0, w, h);
+  spectrum.strokeStyle = '#101B33';
+  spectrum.lineWidth = 2;
+  spectrum.lineJoin = 'round';
+  spectrum.beginPath();
+  let pen = false;
+  levels.forEach((v, k) => {
+    if (!v) { pen = false; return; }
+    const x = (k + .5) / COLUMNS * w, y = h - 2 - v / 255 * (h - 6);
+    pen ? spectrum.lineTo(x, y) : spectrum.moveTo(x, y);
+    pen = true;
+  });
+  spectrum.stroke();
+}
+function clearFall() { fall.fillStyle = '#000'; fall.fillRect(0, 0, COLUMNS, ROWS); }
+
+/* ---------- Live view ---------- */
+let ws, mode = 0, player = null, lastSeen = 0, signals = [];
+const MODES = ['Empfang aus', 'Eigener Kanal', 'Ganzes Band', 'Demo-Signal (Simulation)'];
+/* Both halves of the whole band share one row. */
+let current = new Uint8Array(COLUMNS), currentCentre = 0;
+function drawLive(frame) {
+  if (player) return;
+  if (mode !== 2 || Math.abs(frame.centre - currentCentre) !== 60) current = new Uint8Array(COLUMNS);
+  place(frame, current);
+  if (mode !== 2 || frame.centre > 2437) {
+    fall.drawImage(fallCanvas, 0, 1);
+    paintRow(fall, current, 0);
+    drawSpectrum(current);
+  }
+  currentCentre = frame.centre;
+}
+const send = text => ws && ws.readyState === 1 && ws.send(text);
+function setMode(m) {
+  mode = m;
+  send('m' + m);
+  showMode();
+}
+function showMode() {
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode == mode));
+  if (!player) $('state').textContent = MODES[mode];
+}
+function connect() {
+  const s = ws = new WebSocket('ws://' + location.host + '/ws');
+  s.binaryType = 'arraybuffer';
+  s.onopen = () => { lastSeen = performance.now(); $('link').textContent = 'Verbunden'; send('l'); refresh(); };
+  s.onmessage = e => {
+    if (s !== ws) return;
+    lastSeen = performance.now();
+    if (typeof e.data === 'string') {
+      /* Another phone or an earlier visit may have chosen the mode. */
+      if (e.data[0] === '{') { const m = JSON.parse(e.data).mode; if (m !== mode && performance.now() > modeHold) { mode = m; showMode(); } }
+      return;
+    }
+    const bytes = new Uint8Array(e.data);
+    if (bytes[0] === 83 && bytes.length === 260) drawLive(parseLive(bytes));
+    if (bytes[0] === 76) { signals = parseSignals(e.data); showSignals(); }
+  };
+  s.onclose = () => lost(s);
+}
+let modeHold = 0; /* the board reports its mode with up to a second of delay */
+function lost(s) {
+  if (s !== ws) return;
+  ws = null;
+  s.onclose = null;
+  s.close();
+  $('link').textContent = 'Verbindung verloren, neuer Versuch …';
+  setTimeout(connect, 1000);
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { modeHold = performance.now() + 2500; clearFall(); setMode(+b.dataset.mode); });
+
+/* ---------- List of signals ---------- */
+const number = (v, digits) => v.toLocaleString('de-DE', { useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits });
+function since(ms) { return ms < 2000 ? 'jetzt' : ms < 60000 ? `vor ${Math.round(ms / 1000)} s` : `vor ${Math.round(ms / 60000)} min`; }
+function fill(body, list) {
+  body.replaceChildren(...list.map(s => {
+    const tr = document.createElement('tr');
+    for (const text of [number(s.mhz, 1), number(s.width, 1), number(s.peak, 0) + ' dB', s.share < .01 ? '< 1 %' : number(s.share * 100, 0) + ' %', since(s.ago)])
+      tr.appendChild(document.createElement('td')).textContent = text;
+    return tr;
+  }));
+}
+function showSignals() {
+  const often = signals.filter(s => s.hits >= 3 && s.share >= .05).sort((a, b) => a.mhz - b.mhz);
+  const rare = signals.filter(s => !often.includes(s)).sort((a, b) => a.mhz - b.mhz);
+  $('often').hidden = !often.length;
+  fill($('often').tBodies[0], often);
+  $('more').hidden = !rare.length;
+  $('more').querySelector('summary').textContent = `Seltene oder springende Signale: ${rare.length}`;
+  fill($('more').querySelector('tbody'), rare);
+  $('hint').hidden = !!often.length;
+  $('hint').textContent = signals.length ? 'Noch kein Signal, das öfter auftaucht.' : mode ? 'Noch keine Signale gefunden.' : 'Noch keine Signale. Wähle oben einen Empfang.';
+}
+$('clear').onclick = () => { send('c'); send('l'); };
+$('export').onclick = () => {
+  const at = ago => new Date(Date.now() - ago).toISOString();
+  save('signale.csv', new Blob(['mhz;breite_mhz;staerke_db;belegt_prozent;treffer;zuerst;zuletzt\n',
+    ...signals.map(s => [number(s.mhz, 3), number(s.width, 3), number(s.peak, 1), number(s.share * 100, 1), s.hits, at(s.firstAgo), at(s.ago)].join(';') + '\n')], { type: 'text/csv' }));
+};
+
+/* ---------- Recordings ---------- */
+let running = null;
+const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+const nameOf = r => r.started ? new Date(r.started).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'medium' }) : 'Aufnahme ' + r.id;
+function say(text) { $('message').textContent = text; }
+let known = '';
+async function refresh() {
+  let data;
+  try { data = await (await call('/recordings')).json(); } catch { return; }
+  if (running && !data.running && !stopping) say('Die Aufnahme ist beendet, der Speicher ist voll.');
+  running = data.running;
+  $('record').textContent = running ? 'Aufnahme beenden' : 'Mitzeichnen';
+  $('record').disabled = !running && !data.room;
+  const rate = mode === 2 ? 6.7 : 20;
+  $('room').textContent = running ? `Läuft seit ${clock(running.ms)}. Platz für weitere ${clock(data.room / rate * 1000)} Minuten.`
+    : data.room ? `Platz für etwa ${clock(data.room / rate * 1000)} Minuten am Stück.` : 'Kein Platz mehr. Lösche unten eine Aufnahme.';
+  const text = JSON.stringify(data.list);
+  if (text === known) return;
+  known = text;
+  $('none').hidden = !!data.list.length;
+  $('recordings').replaceChildren(...data.list.reverse().map(r => {
+    const li = document.createElement('li'), row = document.createElement('div');
+    li.textContent = `${nameOf(r)}, ${clock(r.ms)} Minuten`;
+    row.className = 'row';
+    const button = (label, act) => { const b = row.appendChild(document.createElement('button')); b.textContent = label; b.onclick = () => act(b); };
+    button('Ansehen', b => open(r, b));
+    button('Löschen', async b => {
+      if (b.textContent === 'Löschen') { b.textContent = 'Wirklich löschen'; setTimeout(() => { b.textContent = 'Löschen'; }, 4000); return; }
+      try { await call('/recording?id=' + r.id, 'DELETE'); say(''); } catch { say('Löschen hat nicht geklappt.'); }
+      refresh();
+    });
+    li.appendChild(row);
+    return li;
+  }));
+}
+let stopping = false;
+$('record').onclick = async () => {
+  $('record').disabled = true;
+  say('');
+  try {
+    if (running) { stopping = true; await call('/stop', 'POST'); }
+    else {
+      await call('/start?t=' + Date.now(), 'POST');
+      if (!mode) { modeHold = performance.now() + 2500; setMode(1); }
+    }
+  } catch { say('Das hat nicht geklappt. Versuch es noch einmal.'); }
+  await refresh();
+  stopping = false;
+};
+
+/* ---------- Player ---------- */
+async function open(r, button) {
+  button.disabled = true;
+  say('Lade Aufnahme …');
+  try {
+    const frames = parseRecording(await (await call('/recording?id=' + r.id)).arrayBuffer());
+    if (!frames.length) throw new Error('empty');
+    stop();
+    player = { r, rows: merge(frames), at: 0, timer: 0 };
+    $('title').textContent = 'Aufnahme vom ' + nameOf(r);
+    $('position').max = player.rows.length - 1;
+    $('player').hidden = false;
+    $('live').hidden = true;
+    say('');
+    seek(0);
+    scrollTo(0, 0);
+  } catch { say('Die Aufnahme ließ sich nicht laden.'); }
+  button.disabled = false;
+}
+/* One row per spectrum; the two halves of the whole band become one row. */
+function merge(frames) {
+  const rows = [];
+  frames.forEach((f, k) => {
+    const before = frames[k - 1];
+    if (before && f.centre - before.centre === 60) place(f, rows[rows.length - 1].levels);
+    else rows.push({ ms: f.ms, demo: f.demo, levels: place(f, new Uint8Array(COLUMNS)) });
+  });
+  return rows;
+}
+function seek(at) {
+  const rows = player.rows;
+  player.at = Math.max(0, Math.min(rows.length - 1, at));
+  $('position').value = player.at;
+  clearFall();
+  for (let y = 0; y < ROWS && player.at - y >= 0; y++) paintRow(fall, rows[player.at - y].levels, y);
+  drawSpectrum(rows[player.at].levels);
+  $('state').textContent = `${clock(rows[player.at].ms)} von ${clock(rows[rows.length - 1].ms)}${rows[player.at].demo ? ', Simulation' : ''}`;
+}
+function stop() {
+  if (player) cancelAnimationFrame(player.timer), player.timer = 0;
+  $('play').textContent = 'Abspielen';
+}
+$('play').onclick = () => {
+  if (player.timer) return stop();
+  if (player.at === player.rows.length - 1) seek(0);
+  $('play').textContent = 'Anhalten';
+  let ms = player.rows[player.at].ms, before = performance.now();
+  const step = t => {
+    ms += Math.max(0, t - before) * $('speed').value;
+    before = t;
+    let at = player.at;
+    while (at + 1 < player.rows.length && player.rows[at + 1].ms <= ms) at++;
+    if (at !== player.at) seek(at);
+    if (at === player.rows.length - 1) return stop();
+    player.timer = requestAnimationFrame(step);
+  };
+  player.timer = requestAnimationFrame(step);
+};
+$('position').oninput = () => { stop(); seek(+$('position').value); };
+$('close').onclick = () => {
+  stop();
+  player = null;
+  $('player').hidden = true;
+  $('live').hidden = false;
+  clearFall();
+  spectrum.clearRect(0, 0, spectrumCanvas.width, spectrumCanvas.height);
+  showMode();
+};
+
+/* Long recordings are condensed; each row keeps the strongest value. */
+function condense(limit) {
+  const { rows } = player, every = Math.ceil(rows.length / limit), out = [];
+  for (let k = 0; k < rows.length; k += every) {
+    const levels = new Uint8Array(COLUMNS);
+    for (const r of rows.slice(k, k + every)) r.levels.forEach((v, c) => { if (v > levels[c]) levels[c] = v; });
+    out.push({ ms: rows[k].ms, levels });
+  }
+  return out;
+}
+function save(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const fileName = end => `aufnahme-${player.r.id}${player.rows[0].demo ? '-simulation' : ''}.${end}`;
+$('image').onclick = () => {
+  const rows = condense(4000), left = 70, top = 40, canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+  canvas.width = left + COLUMNS * 3;
+  canvas.height = top + rows.length;
+  c.fillStyle = '#101B33';
+  c.fillRect(0, 0, canvas.width, canvas.height);
+  const strip = document.createElement('canvas');
+  strip.width = COLUMNS;
+  strip.height = rows.length;
+  const s = strip.getContext('2d');
+  rows.forEach((r, y) => paintRow(s, r.levels, y));
+  c.imageSmoothingEnabled = false;
+  c.drawImage(strip, left, top, COLUMNS * 3, rows.length);
+  c.fillStyle = '#EEF2F7';
+  c.font = '600 15px system-ui,sans-serif';
+  for (let mhz = LOW; mhz < LOW + 80; mhz += 10) c.fillText(mhz + (mhz === LOW ? ' MHz' : ''), left + (mhz - LOW) / STEP_MHZ * 3, 26);
+  for (let y = 0; y < rows.length; y += 100) c.fillText(clock(rows[y].ms), 8, top + y + 14);
+  canvas.toBlob(blob => save(fileName('png'), blob));
+};
+$('table').onclick = () => {
+  const head = ['sekunde', ...Array.from({ length: COLUMNS }, (_, k) => number(LOW + k * STEP_MHZ, 4))].join(';');
+  /* Levels start 5 dB below the noise, see place(). */
+  save(fileName('csv'), new Blob([head + '\n', ...condense(3000).map(r =>
+    [number(r.ms / 1000, 2), ...Array.from(r.levels, v => v ? number(v / 4.6 - 5, 1) : '')].join(';') + '\n')], { type: 'text/csv' }));
+};
+
+setInterval(() => {
+  if (ws && ws.readyState === 1 && performance.now() - lastSeen > 8000) lost(ws);
+  send('l');
+  if (ws && ws.readyState === 1) refresh();
+}, 1000);
+clearFall();
+showMode();
+connect();
+</script>
+</body>
+</html>
