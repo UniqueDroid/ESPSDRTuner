@@ -37,7 +37,7 @@ const DE = {
  f3:'Mit dem WLAN des Boards verbinden',
  f3p:'Netz <code>ESP-SDR-Tuner</code>, Passwort <code>espsdr2026</code>. Bleib verbunden, auch wenn das Handy „kein Internet“ meldet.',
  f4:'Seite öffnen',
- f4p:'Ruf im Browser <code>http://192.168.4.1</code> auf und tippe auf „Test starten“.',
+ f4p:'Ruf im Browser <code>http://192.168.4.1</code> auf, wähle „Board“ und tippe auf „Test starten“.',
  planH:'So weit ist das Projekt',
  planP:'Zuerst kommt der WLAN-Test. Er zeigt, ob dein Handy verbunden bleibt, während das Board empfängt.',
  p1:'WLAN-Test',

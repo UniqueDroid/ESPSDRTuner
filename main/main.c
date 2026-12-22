@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Records radio samples while the board's own access point keeps a phone
- * connected. Serves two pages: the Wi-Fi test that measures both at once, and
- * the waterfall recorder with the list of signals. */
+ * connected. Serves one page with the live spectrum, the list of signals, the
+ * waterfall recorder and the Wi-Fi test that measures both at once. The board's
+ * own display shows the same (see display.h). */
 #include <inttypes.h>
 #include <stdatomic.h>
 #include <stddef.h>
@@ -25,6 +26,7 @@
 #include "nvs_flash.h"
 
 #include "demo.h"
+#include "display.h"
 #include "recorder.h"
 #include "signals.h"
 #include "snapshot.h"
@@ -43,9 +45,9 @@
 
 static const char *TAG = "tuner";
 
-/* Chosen by the page. HOP leaves the access point's channel for a moment. */
+/* Chosen by the page or on the display. HOP leaves the access point's channel for a moment. */
 typedef enum { MODE_OFF, MODE_HOME, MODE_HOP, MODE_DEMO, MODE_COUNT } capture_mode_t;
-static atomic_int capture_mode = MODE_OFF;
+static atomic_int capture_mode = MODE_HOME;
 
 static httpd_handle_t server;
 static EventGroupHandle_t events;
@@ -65,8 +67,10 @@ static atomic_bool frame_busy, stats_busy;
 
 extern const char page_start[] asm("_binary_index_html_start");
 extern const char page_end[] asm("_binary_index_html_end");
-extern const char signals_start[] asm("_binary_signals_html_start");
-extern const char signals_end[] asm("_binary_signals_html_end");
+extern const char saira_start[] asm("_binary_Saira_woff2_start");
+extern const char saira_end[] asm("_binary_Saira_woff2_end");
+extern const char saira_wide_start[] asm("_binary_SairaWide_woff2_start");
+extern const char saira_wide_end[] asm("_binary_SairaWide_woff2_end");
 
 static void send_to_all(httpd_ws_type_t type, const void *data, size_t length) {
     int fds[SOCKETS];
@@ -110,9 +114,14 @@ static void capture_and_queue(uint8_t channel, int mode) {
     if (mode == MODE_DEMO) {
         demo_fill(snapshot_buffer(), SAMPLES);
         words = snapshot_buffer();
-    } else if (!snapshot_capture(SAMPLES, &words, &elapsed_us)) {
-        capture_errors++;
-        return;
+    } else {
+        display_hold();
+        const bool ok = snapshot_capture(SAMPLES, &words, &elapsed_us);
+        display_release();
+        if (!ok) {
+            capture_errors++;
+            return;
+        }
     }
     captures++;
     last_capture_us = elapsed_us;
@@ -123,6 +132,7 @@ static void capture_and_queue(uint8_t channel, int mode) {
     signals_add(bins, centre_mhz, now_ms);
     recorder_add(centre_mhz, mode == MODE_DEMO, now_ms, bins);
     xSemaphoreGive(data_lock);
+    display_spectrum(bins, centre_mhz, mode);
     if (atomic_load(&frame_busy)) {
         skipped++;
         return;
@@ -197,10 +207,12 @@ static esp_err_t serve_page(httpd_req_t *request) {
     return httpd_resp_send(request, page_start, page_end - page_start - 1);
 }
 
-static esp_err_t serve_signals_page(httpd_req_t *request) {
-    httpd_resp_set_type(request, "text/html; charset=utf-8");
-    httpd_resp_set_hdr(request, "Cache-Control", "no-store");
-    return httpd_resp_send(request, signals_start, signals_end - signals_start - 1);
+static esp_err_t serve_font(httpd_req_t *request) {
+    const bool wide = request->user_ctx != NULL;
+    const char *start = wide ? saira_wide_start : saira_start, *end = wide ? saira_wide_end : saira_end;
+    httpd_resp_set_type(request, "font/woff2");
+    httpd_resp_set_hdr(request, "Cache-Control", "max-age=604800");
+    return httpd_resp_send(request, start, end - start);
 }
 
 /* Binary message: 'L', length, 0, 0, time in ms, then the entries (see signals.h). */
@@ -377,7 +389,8 @@ static void start_server(void) {
     const httpd_uri_t page = {.uri = "/", .method = HTTP_GET, .handler = serve_page};
     const httpd_uri_t socket = {.uri = "/ws", .method = HTTP_GET, .handler = serve_socket, .is_websocket = true};
     const httpd_uri_t others[] = {
-        {.uri = "/signals", .method = HTTP_GET, .handler = serve_signals_page},
+        {.uri = "/saira.woff2", .method = HTTP_GET, .handler = serve_font},
+        {.uri = "/saira-wide.woff2", .method = HTTP_GET, .handler = serve_font, .user_ctx = "wide"},
         {.uri = "/recordings", .method = HTTP_GET, .handler = serve_recordings},
         {.uri = "/recording", .method = HTTP_GET, .handler = serve_recording},
         {.uri = "/recording", .method = HTTP_DELETE, .handler = delete_recording},
@@ -412,6 +425,30 @@ static void start_recorder(void) {
     if (!recorder_init(&flash)) ESP_LOGE(TAG, "recordings are unreadable");
 }
 
+static void set_mode(int mode) {
+    atomic_store(&capture_mode, mode);
+}
+static bool record(bool start) {
+    bool ok = true;
+    xSemaphoreTake(data_lock, portMAX_DELAY);
+    if (start) ok = recorder_start(0); /* the board does not know the time of day */
+    else recorder_stop();
+    xSemaphoreGive(data_lock);
+    return ok;
+}
+static unsigned read_state(ui_status_t *status, signal_t list[SIGNALS_MAX]) {
+    recording_t running = {0};
+    uint32_t room;
+    status->mode = atomic_load(&capture_mode);
+    status->stations = atomic_load(&stations);
+    xSemaphoreTake(data_lock, portMAX_DELAY);
+    const unsigned count = signals_list(list);
+    status->recording = recorder_running(&running, &room);
+    xSemaphoreGive(data_lock);
+    status->recorded_ms = running.ms;
+    return count;
+}
+
 void app_main(void) {
     esp_err_t error = nvs_flash_init();
     if (error == ESP_ERR_NVS_NO_FREE_PAGES || error == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -426,6 +463,10 @@ void app_main(void) {
     start_recorder();
     start_wifi();
     start_server();
+    display_start(&(display_config_t){
+        .ssid = AP_SSID, .password = AP_PASSWORD, .address = "192.168.4.1",
+        .set_mode = set_mode, .record = record, .read = read_state,
+    });
     /* Below the server (5) and Wi-Fi, so that the spectrum never delays them. */
     if (xTaskCreate(capture_task, "capture", 4096, NULL, 3, NULL) != pdPASS) abort();
     ESP_LOGI(TAG, "Wi-Fi \"%s\", page at http://192.168.4.1", AP_SSID);
