@@ -6,7 +6,7 @@ A standalone SDR receiver for the LilyGO T-Display S3 and the CYD 2.8". It uses 
 
 **Website:** [uniquedroid.github.io/ESPSDRTuner](https://uniquedroid.github.io/ESPSDRTuner/)
 
-**Status:** Step 1, the Wi-Fi test. The firmware checks whether the board can capture radio signals while a phone stays connected to its access point. The display stays dark for now. The plan is in [docs/plan.md](docs/plan.md).
+**Status:** Step 1, the Wi-Fi test. The firmware checks whether the board can capture radio signals while a phone stays connected to its access point. It also has a first waterfall recorder with a list of signals, which has not been tried on real hardware yet. The display stays dark for now. The plan is in [docs/plan.md](docs/plan.md).
 
 ## Run the Wi-Fi test
 
@@ -14,6 +14,15 @@ A standalone SDR receiver for the LilyGO T-Display S3 and the CYD 2.8". It uses 
 2. Flash the `.bin` to address `0x0`, for example with `esptool write-flash 0x0 <file>.bin`. This overwrites the previous firmware and its saved settings.
 3. Connect your phone to the Wi-Fi network `ESP-SDR-Tuner`, password `espsdr2026`. Stay connected even if the phone reports "no internet".
 4. Open `http://192.168.4.1` and tap "Test starten" (start test). The page on the board is in German for now.
+
+## Record the waterfall
+
+Open `http://192.168.4.1/signals` (in German for now). Pick what to receive, or "Demo-Signal" for a simulation that needs no radio, then tap "Mitzeichnen" (record).
+
+- **Recordings** are stored on the board and survive a restart. At 20 spectra per second there is room for about 6 minutes on the CYD and 46 minutes on the T-Display S3, for up to 16 recordings. You can play them back, save them as an image or a table, and delete them.
+- **The list of signals** shows frequency, width, strength above the noise and how often each signal was there. It does not say what kind of signal it is.
+- Only the spectrum is stored: when, where and how strong something was. Transmitted content is not.
+- The board listens for about 0.1 % of the time, so it misses rare and short signals.
 
 ## Build it yourself
 

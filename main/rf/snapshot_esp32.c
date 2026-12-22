@@ -52,6 +52,10 @@ static bool IRAM_ATTR dump(unsigned n, uint32_t *elapsed_us) {
     return (result & BIT(18)) && (status & 0x7fff) == n;
 }
 
+uint32_t *snapshot_buffer(void) {
+    return samples;
+}
+
 bool snapshot_capture(unsigned n, const uint32_t **words, uint32_t *elapsed_us) {
     if (!n || n > SNAPSHOT_MAX_SAMPLES) return false;
     for (unsigned j = 0; j < n; j++) samples[j] = SENTINEL;
