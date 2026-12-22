@@ -1,6 +1,6 @@
-# ESP-SDR-Tuner brand book
+# ESPsdrTuner brand book
 
-ESP-SDR-Tuner makes the radio inside the ESP32 visible. The brand shows exactly that: the folded trace of the board antenna becomes a spectrum, and a tuning needle stands in the strongest signal.
+ESPsdrTuner makes the radio inside the ESP32 visible. The brand shows exactly that: the folded trace of the board antenna becomes a spectrum, and a tuning needle stands in the strongest signal.
 
 ## Logo
 
@@ -8,7 +8,7 @@ ESP-SDR-Tuner makes the radio inside the ESP32 visible. The brand shows exactly 
 - Use `icon.svg` as app icon and profile picture. Below 32 px use `favicon.svg`, a simplified version with a single peak.
 - The single-colour versions are for engraving, stamps, board silkscreen and monochrome displays.
 - Keep clear space of about a quarter of the mark's height on all sides.
-- Always write the name "ESP-SDR-Tuner", with both hyphens. Don't distort the mark, don't recolour the trace, and leave the needle in the highest peak.
+- Always write the name "ESPsdrTuner", as one word: ESP in capitals, sdr in lower case, Tuner with a capital T. Don't distort the mark, don't recolour the trace, and leave the needle in the highest peak.
 
 ## Colour
 

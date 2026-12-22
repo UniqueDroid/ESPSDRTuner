@@ -48,6 +48,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
+      # The website offers an older commit too. It gets the current name, so the steps there fit both.
+      - run: sed -i 's/ESP-SDR-Tuner/ESPsdrTuner/g' main/main.c main/web/index.html
       - uses: actions/checkout@v4
         with:
           repository: espressif/esp-idf
@@ -68,9 +70,9 @@ jobs:
           mkdir firmware
           cd build
           python -m esptool --chip ${{ matrix.target }} merge-bin \
-            -o ../firmware/esp-sdr-tuner-${{ matrix.board }}.bin @flash_args
+            -o ../firmware/ESPsdrTuner-${{ matrix.board }}.bin @flash_args
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.name || 'esp-sdr-tuner' }}-${{ matrix.board }}
+          name: ${{ inputs.name || 'ESPsdrTuner' }}-${{ matrix.board }}
           path: firmware/
           if-no-files-found: error

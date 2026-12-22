@@ -1,10 +1,10 @@
 /* English is the text in index.html. German is here, keyed by data-t and data-label. */
 const DE = {
- title:'ESP-SDR-Tuner: 2,4-GHz-Empfänger ohne Zusatzhardware',
+ title:'ESPsdrTuner: 2,4-GHz-Empfänger ohne Zusatzhardware',
  navSee:'Was du siehst',
  navFlash:'Flashen',
  h1:'Das Funkgerät steckt schon im ESP32.',
- lead:'ESP-SDR-Tuner zeigt dir, was auf 2,4&nbsp;GHz los ist: als Spektrum und Wasserfall im Browser deines Handys. Ein Board genügt, Zusatzhardware brauchst du nicht.',
+ lead:'ESPsdrTuner zeigt dir, was auf 2,4&nbsp;GHz los ist: als Spektrum und Wasserfall im Browser deines Handys. Ein Board genügt, Zusatzhardware brauchst du nicht.',
  get:'Firmware holen',
  src:'Quellcode ansehen',
  own:'Eigener Kanal',
@@ -46,7 +46,7 @@ const DE = {
  fileP:'Lade die Datei für dein Board:',
  file2:'&lt;Datei&gt;',
  f3:'Mit dem WLAN des Boards verbinden',
- f3p:'Netz <code>ESP-SDR-Tuner</code>, Passwort <code>espsdr2026</code>. Bleib verbunden, auch wenn das Handy „kein Internet“ meldet.',
+ f3p:'Netz <code>ESPsdrTuner</code>, Passwort <code>espsdr2026</code>. Bleib verbunden, auch wenn das Handy „kein Internet“ meldet.',
  f4:'Seite öffnen',
  f4p:'Ruf im Browser <code>http://192.168.4.1</code> auf. Im WLAN-Test tippst du auf „Test starten“. In der Vorschau beginnt der Empfang von selbst.',
  planH:'So weit ist das Projekt',
@@ -73,8 +73,8 @@ nodes.forEach(n => EN[n.dataset.t] = n.innerHTML);
 labels.forEach(n => EN[n.dataset.label] = n.getAttribute('aria-label'));
 let words = EN;
 const freq = document.getElementById('freq'), chan = document.getElementById('chan');
-const tuner = EspSdrTuner.tuner(document.getElementById('tuner'), (mhz, ch) => { freq.textContent = mhz + ' MHz'; chan.textContent = words.ch + ' ' + ch; });
-document.querySelectorAll('[data-signal]').forEach(EspSdrTuner.still);
+const tuner = ESPsdrTuner.tuner(document.getElementById('tuner'), (mhz, ch) => { freq.textContent = mhz + ' MHz'; chan.textContent = words.ch + ' ' + ch; });
+document.querySelectorAll('[data-signal]').forEach(ESPsdrTuner.still);
 const modes = [...document.querySelectorAll('.under .switch button')];
 modes.forEach((b, i) => b.onclick = () => { modes.forEach(o => o.setAttribute('aria-pressed', o === b)); tuner.mode(i === 1); });
 /* Flasher: the chosen firmware decides the manifest, the description and the download links */
@@ -84,7 +84,7 @@ picks.forEach(b => b.onclick = () => {
   picks.forEach(o => o.setAttribute('aria-pressed', o === b));
   document.querySelectorAll('[data-about]').forEach(p => p.hidden = p.dataset.about !== b.dataset.fw);
   document.getElementById('flasher').setAttribute('manifest', dir + 'manifest.json');
-  document.querySelectorAll('[data-file]').forEach(a => a.href = dir + 'esp-sdr-tuner-' + a.dataset.file + '.bin');
+  document.querySelectorAll('[data-file]').forEach(a => a.href = dir + 'ESPsdrTuner-' + a.dataset.file + '.bin');
 });
 const langs = [...document.querySelectorAll('[data-lang]')];
 function setLang(lang) {

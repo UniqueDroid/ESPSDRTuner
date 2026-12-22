@@ -29,7 +29,7 @@ jobs:
     uses: ./.github/workflows/firmware.yml
     with:
       name: preview
-      ref: 5c5f8fdd6f696e3d68dd2cb77c8da67d2e6c0a0a # pull request 4
+      ref: c74fcb7b0dd1d68e50664681cc23b7221c6a09f6 # pull request 4, renamed
 
   site:
     needs: [wifi-test, preview]

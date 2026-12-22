@@ -1,6 +1,6 @@
-<a href="https://uniquedroid.github.io/ESPSDRTuner/"><img alt="ESP-SDR-Tuner: The radio is already in your ESP32." src="branding/readme-banner.svg" width="100%"></a>
+<a href="https://uniquedroid.github.io/ESPSDRTuner/"><img alt="ESPsdrTuner: The radio is already in your ESP32." src="branding/readme-banner.svg" width="100%"></a>
 
-# ESP-SDR-Tuner
+# ESPsdrTuner
 
 A standalone SDR receiver for the LilyGO T-Display S3 and the CYD 2.8". It uses the radio already built into the ESP32 and needs no extra hardware. You control it on the display or from your phone, over the board's own Wi-Fi.
 
@@ -12,7 +12,7 @@ A standalone SDR receiver for the LilyGO T-Display S3 and the CYD 2.8". It uses 
 
 1. Open the [flasher on the website](https://uniquedroid.github.io/ESPSDRTuner/#flash) in Chrome or Edge on a computer and choose "Wi-Fi test".
 2. Connect the board over USB and click "Flash the board". This overwrites the previous firmware and its saved settings. The same section has the files for flashing with esptool.
-3. Connect your phone to the Wi-Fi network `ESP-SDR-Tuner`, password `espsdr2026`. Stay connected even if the phone reports "no internet".
+3. Connect your phone to the Wi-Fi network `ESPsdrTuner`, password `espsdr2026`. Stay connected even if the phone reports "no internet".
 4. Open `http://192.168.4.1` and tap "Test starten" (start test). In the preview firmware, the button is under "Board". The page on the board is in German for now.
 
 ## Watch and record

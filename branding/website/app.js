@@ -111,5 +111,5 @@ function tuner(el, onTune) {
   return {mode(h) { hop = h; from = hop ? LO : 2397; to = hop ? HI : 2477; if (calm.matches) fill(); }, refresh: () => set(mhz)};
 }
 function still(cv) { const f = waterfall(cv, 66), n = source([cv.dataset.signal]); for (let i = 0; i < 66; i++) f(n()); }
-window.EspSdrTuner = {tuner, still, dial};
+window.ESPsdrTuner = {tuner, still, dial};
 })();
