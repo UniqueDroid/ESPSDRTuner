@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Records radio samples while the board's own access point keeps a phone
- * connected. Serves two pages: the Wi-Fi test that measures both at once, and
- * the waterfall recorder with the list of signals. */
+ * connected. Serves one page with the live spectrum, the list of signals, the
+ * waterfall recorder and the Wi-Fi test that measures both at once. */
 #include <inttypes.h>
 #include <stdatomic.h>
 #include <stddef.h>
@@ -65,8 +65,10 @@ static atomic_bool frame_busy, stats_busy;
 
 extern const char page_start[] asm("_binary_index_html_start");
 extern const char page_end[] asm("_binary_index_html_end");
-extern const char signals_start[] asm("_binary_signals_html_start");
-extern const char signals_end[] asm("_binary_signals_html_end");
+extern const char saira_start[] asm("_binary_Saira_woff2_start");
+extern const char saira_end[] asm("_binary_Saira_woff2_end");
+extern const char saira_wide_start[] asm("_binary_SairaWide_woff2_start");
+extern const char saira_wide_end[] asm("_binary_SairaWide_woff2_end");
 
 static void send_to_all(httpd_ws_type_t type, const void *data, size_t length) {
     int fds[SOCKETS];
@@ -197,10 +199,12 @@ static esp_err_t serve_page(httpd_req_t *request) {
     return httpd_resp_send(request, page_start, page_end - page_start - 1);
 }
 
-static esp_err_t serve_signals_page(httpd_req_t *request) {
-    httpd_resp_set_type(request, "text/html; charset=utf-8");
-    httpd_resp_set_hdr(request, "Cache-Control", "no-store");
-    return httpd_resp_send(request, signals_start, signals_end - signals_start - 1);
+static esp_err_t serve_font(httpd_req_t *request) {
+    const bool wide = request->user_ctx != NULL;
+    const char *start = wide ? saira_wide_start : saira_start, *end = wide ? saira_wide_end : saira_end;
+    httpd_resp_set_type(request, "font/woff2");
+    httpd_resp_set_hdr(request, "Cache-Control", "max-age=604800");
+    return httpd_resp_send(request, start, end - start);
 }
 
 /* Binary message: 'L', length, 0, 0, time in ms, then the entries (see signals.h). */
@@ -377,7 +381,8 @@ static void start_server(void) {
     const httpd_uri_t page = {.uri = "/", .method = HTTP_GET, .handler = serve_page};
     const httpd_uri_t socket = {.uri = "/ws", .method = HTTP_GET, .handler = serve_socket, .is_websocket = true};
     const httpd_uri_t others[] = {
-        {.uri = "/signals", .method = HTTP_GET, .handler = serve_signals_page},
+        {.uri = "/saira.woff2", .method = HTTP_GET, .handler = serve_font},
+        {.uri = "/saira-wide.woff2", .method = HTTP_GET, .handler = serve_font, .user_ctx = "wide"},
         {.uri = "/recordings", .method = HTTP_GET, .handler = serve_recordings},
         {.uri = "/recording", .method = HTTP_GET, .handler = serve_recording},
         {.uri = "/recording", .method = HTTP_DELETE, .handler = delete_recording},

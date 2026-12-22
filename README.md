@@ -13,11 +13,11 @@ A standalone SDR receiver for the LilyGO T-Display S3 and the CYD 2.8". It uses 
 1. Under "Actions", open the latest "Firmware" run, download the file for your board and unzip it: `t-display-s3` or `cyd-28`. This requires a GitHub login.
 2. Flash the `.bin` to address `0x0`, for example with `esptool write-flash 0x0 <file>.bin`. This overwrites the previous firmware and its saved settings.
 3. Connect your phone to the Wi-Fi network `ESP-SDR-Tuner`, password `espsdr2026`. Stay connected even if the phone reports "no internet".
-4. Open `http://192.168.4.1` and tap "Test starten" (start test). The page on the board is in German for now.
+4. Open `http://192.168.4.1`, go to "Board" and tap "Test starten" (start test). The page on the board is in German for now.
 
-## Record the waterfall
+## Watch and record
 
-Open `http://192.168.4.1/signals` (in German for now). Pick what to receive, or "Demo-Signal" for a simulation that needs no radio, then tap "Mitzeichnen" (record).
+Open `http://192.168.4.1`. Drag the needle or tap a signal to tune. Under "Bereich" (range) pick the board's own channel, the whole 2.4 GHz band or "Demo", a simulation that needs no radio. "Mitzeichnen" records, and the recordings are under "Aufnahmen".
 
 - **Recordings** are stored on the board and survive a restart. At 20 spectra per second there is room for about 6 minutes on the CYD and 46 minutes on the T-Display S3, for up to 16 recordings. You can play them back, save them as an image or a table, and delete them.
 - **The list of signals** shows frequency, width, strength above the noise and how often each signal was there. It does not say what kind of signal it is.
